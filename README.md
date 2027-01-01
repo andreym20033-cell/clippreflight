@@ -26,7 +26,7 @@ On macOS/Linux, use `python3` if needed. On Windows, `py -3` also works. Give ex
 - No audio warning can be disabled with `--allow-no-audio`; existing silent audio is still checked.
 - Timeout defaults to 300 seconds per subprocess. Use `--timeout` for slower media.
 
-All thresholds can be changed through command-line flags. Use `--json` for a structured report with stable issue codes, per-file metadata, detected intervals and exit code. JSON is ASCII-escaped UTF-8 compatible and stdout remains parseable. Batch analysis accepts multiple local paths.
+All thresholds can be changed through command-line flags. Use `--json` for a structured report with stable issue codes, per-file metadata, detected intervals and exit code. Text and JSON output use UTF-8, including redirected Windows output with Unicode filenames. JSON is ASCII-escaped and stdout remains parseable. Batch analysis accepts multiple local paths.
 
 | Exit code | Meaning |
 |---|---|

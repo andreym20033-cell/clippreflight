@@ -11,7 +11,7 @@ import subprocess
 import sys
 from fractions import Fraction
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 BLACK = re.compile(r"black_start:([\d.\-]+)\s+black_end:([\d.\-]+)\s+black_duration:([\d.\-]+)")
 SILENCE_START = re.compile(r"silence_start:\s*([\d.\-]+)")
 SILENCE_END = re.compile(r"silence_end:\s*([\d.\-]+)\s*\|\s*silence_duration:\s*([\d.\-]+)")
@@ -279,5 +279,13 @@ def main(argv=None):
     return code
 
 
+def configure_console_encoding():
+    """Always emit UTF-8 so Unicode paths survive redirected Windows output."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
 if __name__ == "__main__":
+    configure_console_encoding()
     sys.exit(main())
