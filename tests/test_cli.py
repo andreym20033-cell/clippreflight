@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,9 +13,9 @@ import clippreflight as cp
 CLI = Path(__file__).resolve().parents[1] / "clippreflight.py"
 
 
-def call(*args, json_output=True):
+def call(*args, json_output=True, env=None):
     return subprocess.run([sys.executable, str(CLI), *(["--json"] if json_output else []), *map(str,args)],
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env=env)
 
 
 def codes(result):
@@ -142,9 +143,17 @@ class IntegrationTests(unittest.TestCase):
 
     def test_text_entrypoint(self):
         r = call(self.ok, json_output=False)
-        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("PASS",r.stdout)
         self.assertIn("Technical preflight only",r.stdout)
+
+    def test_text_unicode_legacy_windows_encoding(self):
+        # Reproduces the original Windows failure even on Linux.
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        r = call(self.ok, json_output=False, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Synthetic тест clip with spaces.mp4", r.stdout)
+        self.assertIn("PASS", r.stdout)
 
     def test_custom_duration(self):
         result = call("--max-duration","1.5", self.ok)
